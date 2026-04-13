@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Eléctrica IEC 60364 · H2VERT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f12;
+  --bg2: #13161b;
+  --bg3: #1a1e25;
+  --bg4: #222730;
+  --border: #2a2f3a;
+  --border2: #353c4a;
+  --text: #e8eaf0;
+  --text2: #8b92a5;
+  --text3: #555e72;
+  --accent: #f5c518;
+  --accent2: #e6b010;
+  --accent-dim: rgba(245,197,24,0.12);
+  --accent-dim2: rgba(245,197,24,0.06);
+  --ok: #4ade80;
+  --ok-bg: rgba(74,222,128,0.1);
+  --ok-border: rgba(74,222,128,0.25);
+  --nok: #f87171;
+  --nok-bg: rgba(248,113,113,0.1);
+  --nok-border: rgba(248,113,113,0.25);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251,191,36,0.1);
+  --warn-border: rgba(251,191,36,0.25);
+  --info: #60a5fa;
+  --info-bg: rgba(96,165,250,0.1);
+  --info-border: rgba(96,165,250,0.25);
+  --radius: 6px;
+  --radius-lg: 10px;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── Layout ── */
+.app {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(245,197,24,0.3);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-icon svg { width: 22px; height: 22px; color: var(--accent); }
+
+.header-title {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.header-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.tab {
+  padding: 9px 18px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color .15s, border-color .15s;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Panes ── */
+.pane { display: none; }
+.pane.on { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
+  margin-bottom: .9rem;
+  transition: border-color .2s;
+}
+
+.card:hover { border-color: var(--border2); }
+
+.card-title {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--accent);
+  margin-bottom: .8rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--border2), transparent);
+}
+
+/* ── Grid ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+/* ── Form elements ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+input, select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg3);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  transition: border-color .15s, background .15s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b92a5' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg4);
+  box-shadow: 0 0 0 3px var(--accent-dim2);
+}
+
+input::placeholder { color: var(--text3); }
+
+/* ── Buttons ── */
+.btn {
+  padding: 7px 16px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg3);
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--bg4);
+  color: var(--text);
+  border-color: var(--text3);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0d0f12;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  background: var(--accent2);
+  border-color: var(--accent2);
+  color: #0d0f12;
+}
+
+.btn-ok {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+.btn-ok:hover { background: rgba(96,165,250,0.18); color: var(--info); border-color: var(--info); }
+
+.btn-success {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+.btn-success:hover { background: rgba(74,222,128,0.18); color: var(--ok); border-color: var(--ok); }
+
+.btn-danger {
+  background: var(--nok-bg);
+  color: var(--nok);
+  border-color: var(--nok-border);
+}
+.btn-danger:hover { background: rgba(248,113,113,0.18); color: var(--nok); border-color: var(--nok); }
+
+/* ── Metrics ── */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: .9rem;
+}
+
+.metric {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .65rem .85rem;
+}
+
+.metric-lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 4px;
+}
+
+.metric-val {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.metric-unit {
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 400;
+  margin-left: 2px;
+}
+
+/* ── Result Hero ── */
+.result-hero {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.2rem;
+  margin-bottom: .9rem;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+
+.result-hero::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 3px 0 0 3px;
+}
+
+.rh-group { }
+
+.rh-lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 3px;
+}
+
+.rh-val {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+
+.rh-cable {
+  flex: 1;
+  min-width: 200px;
+}
+
+.rh-cable .rh-val {
+  font-size: 13px;
+  color: var(--text2);
+}
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.bok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+.bnok { background: var(--nok-bg); color: var(--nok); border: 1px solid var(--nok-border); }
+.bwarn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+.binfo { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+
+/* ── Info grid ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.ib {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .6rem .8rem;
+}
+
+.ib-l {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 3px;
+}
+
+.ib-v {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* ── Criteria table ── */
+.crit-table { margin-top: 6px; }
+
+.crit-hdr {
+  display: grid;
+  grid-template-columns: 2fr 100px 120px 80px;
+  gap: 8px;
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+
+.crit-row {
+  display: grid;
+  grid-template-columns: 2fr 100px 120px 80px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  transition: background .1s;
+}
+
+.crit-row:last-child { border-bottom: none; }
+.crit-row:hover { background: var(--bg3); border-radius: var(--radius); }
+
+.crit-name {
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+  font-size: 12px;
+}
+
+.crit-detail {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 3px;
+}
+
+.crit-sec {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.crit-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+
+/* ── Final section ── */
+.final-section {
+  background: var(--accent-dim);
+  border: 1px solid rgba(245,197,24,0.2);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.final-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.final-val {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ── Bar ── */
+.bar-wrap {
+  height: 5px;
+  background: var(--bg4);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .4s ease;
+}
+
+.bar-ok { background: var(--ok); }
+.bar-warn { background: var(--warn); }
+.bar-nok { background: var(--nok); }
+
+/* ── Error ── */
+.errmsg {
+  background: var(--nok-bg);
+  color: var(--nok);
+  border: 1px solid var(--nok-border);
+  border-radius: var(--radius);
+  padding: .6rem .9rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-bottom: .8rem;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── History table ── */
+.tbl-wrap { overflow-x: auto; }
+
+.htbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.htbl th {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+  background: var(--bg2);
+  position: sticky;
+  top: 0;
+}
+
+.htbl td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-family: var(--mono);
+  color: var(--text2);
+}
+
+.htbl tr:last-child td { border-bottom: none; }
+.htbl tr:hover td { background: var(--bg3); }
+
+/* ── Summary stats ── */
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: .9rem;
+}
+
+/* ── Hist count badge ── */
+.hist-count {
+  display: inline-flex;
+  align-items: center;
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid var(--info-border);
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* ── Delete btn ── */
+.del-btn {
+  padding: 3px 8px;
+  font-size: 10px;
+  border: 1px solid var(--nok-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--nok);
+  cursor: pointer;
+  font-family: var(--mono);
+  transition: all .15s;
+}
+.del-btn:hover { background: var(--nok-bg); }
+
+/* ── Empty state ── */
+.empty-state {
+  padding: 3rem 0;
+  text-align: center;
+  color: var(--text3);
+  font-size: 13px;
+}
+
+.empty-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+  opacity: .4;
+}
+
+/* ── Action row ── */
+.actions { display: flex; gap: 8px; margin-bottom: .9rem; flex-wrap: wrap; }
+
+/* ── Divider ── */
+.card + .card { }
+
+/* ── Power chart ── */
+.power-chart-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.power-chart-lbl {
+  min-width: 140px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text2);
+}
+
+.power-chart-val {
+  min-width: 60px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .g3, .g4, .metrics, .info-grid, .summary-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .crit-hdr, .crit-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .g2, .g3, .g4, .metrics, .info-grid, .summary-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pane.on { animation: fadeIn .18s ease; }
+
+#res_area { animation: fadeIn .2s ease; }
+
+/* ── Decorative grid bg ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: .25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ── Header ── -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">Calculadora Eléctrica IEC 60364</div>
+      <div class="header-sub">H2VERT / CETSEO · Historial + exportación Excel</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="hist_count_badge" style="display:none" class="hist-count">0 circuitos</span>
+    <button class="btn btn-success" onclick="exportExcel()" id="btn_export" style="display:none">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exportar Excel
+    </button>
+    <button class="btn btn-danger" onclick="clearAll()" id="btn_clear" style="display:none">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      Limpiar todo
+    </button>
+  </div>
+</div>
+
+<!-- ── Tabs ── -->
+<div class="tabs">
+  <div class="tab on" onclick="showTab('t_calc',this)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+    Calcular circuito
+  </div>
+  <div class="tab" onclick="showTab('t_hist',this)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Historial
+    <span id="hist_badge" class="hist-count" style="display:none">0</span>
+  </div>
+  <div class="tab" onclick="showTab('t_resumen',this)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Resumen del proyecto
+  </div>
+</div>
+
+<!-- ────────────────────────────── CALCULAR ─────────────────────────────── -->
+<div class="pane on" id="t_calc">
+
+  <div class="card">
+    <div class="card-title">Identificación del circuito</div>
+    <div class="g3">
+      <div class="field">
+        <label>Código del circuito</label>
+        <input type="text" id="tag" placeholder="BT-EC-101">
+      </div>
+      <div class="field">
+        <label>Descripción</label>
+        <input type="text" id="desc" placeholder="Motor ventilador">
+      </div>
+      <div class="field">
+        <label>Tipo de carga</label>
+        <select id="load_type" onchange="onLT()">
+          <option value="motor">Motor</option>
+          <option value="discharge">Luminarias descarga</option>
+          <option value="other" selected>Otras cargas</option>
+          <option value="socket">Toma de corriente</option>
+          <option value="electro">Electrolizador</option>
+          <option value="fuel">Pila de combustible</option>
+          <option value="resist">Resistencia / endurance</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Parámetros eléctricos</div>
+    <div class="g4" style="margin-bottom:10px">
+      <div class="field">
+        <label>Potencia Pn (kW)</label>
+        <input type="number" id="power" placeholder="5.5" step="0.01" min="0.01">
+      </div>
+      <div class="field">
+        <label>Tensión Vn (V)</label>
+        <select id="voltage">
+          <option value="230">230 V · 1P+N+PE</option>
+          <option value="400" selected>400 V · 3P+N+PE</option>
+          <option value="48">48 V · CC</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>cos φ (vacío = auto)</label>
+        <input type="number" id="cosphi_ov" placeholder="auto" step="0.01" min="0.1" max="1">
+      </div>
+      <div class="field">
+        <label>Rendimiento η (vacío = auto)</label>
+        <input type="number" id="eff_ov" placeholder="auto" step="0.01" min="0.1" max="1">
+      </div>
+    </div>
+    <div class="g4">
+      <div class="field">
+        <label>Factor simultaneidad</label>
+        <input type="number" id="simult" value="1" step="0.05" min="0.1" max="1">
+      </div>
+      <div class="field">
+        <label>Factor carga Lf (vacío = auto)</label>
+        <input type="number" id="lf_ov" placeholder="auto" step="0.05">
+      </div>
+      <div class="field" id="starter_f">
+        <label>Arranque (motores)</label>
+        <select id="starter">
+          <option value="na" selected>N/A</option>
+          <option value="direct">Directo ×7</option>
+          <option value="progressive">Progresivo ×4.5</option>
+          <option value="vfd">VFD ×1.5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Icc en el cuadro (kA)</label>
+        <input type="number" id="icc" value="10" step="0.1" min="0.1">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Cable e instalación</div>
+    <div class="g4" style="margin-bottom:10px">
+      <div class="field">
+        <label>Longitud (m)</label>
+        <input type="number" id="length" placeholder="20" step="1" min="1">
+      </div>
+      <div class="field">
+        <label>Material conductor</label>
+        <select id="material">
+          <option value="Cu" selected>Cobre (Cu)</option>
+          <option value="Al">Aluminio (Al)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Aislamiento</label>
+        <select id="insul">
+          <option value="PVC">PVC · 70°C</option>
+          <option value="XLPE" selected>XLPE/EPR · 90°C</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tipo de instalación</label>
+        <select id="install">
+          <option value="D1A">D1(A) · Enterrado conducto</option>
+          <option value="EYF_A" selected>E/F(A) · Bandeja perforada</option>
+          <option value="EYF_B">E/F(B) · Bandeja escalera</option>
+        </select>
+      </div>
+    </div>
+    <div class="g4">
+      <div class="field">
+        <label>Nº cables mismo recorrido</label>
+        <input type="number" id="ncables" value="9" min="1" max="20">
+      </div>
+      <div class="field">
+        <label>Nº bandejas / filas</label>
+        <input type="number" id="ntrays" value="1" min="1" max="6">
+      </div>
+      <div class="field">
+        <label>Temperatura ambiente (°C)</label>
+        <input type="number" id="tamb" value="40" step="5" min="10" max="80">
+      </div>
+      <div class="field">
+        <label>ΔV máx. permitida (%)</label>
+        <input type="number" id="dvmax" value="3" step="0.5" min="0.5" max="15">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Conductores neutro y PE</div>
+    <div class="g3">
+      <div class="field">
+        <label>Sección neutro</label>
+        <select id="neutral_rule">
+          <option value="equal" selected>Igual a fase</option>
+          <option value="half">Mitad de fase (S&gt;16mm²)</option>
+          <option value="none">Sin neutro (3P / CC)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sección PE (IEC 60364-5-54)</label>
+        <select id="pe_rule">
+          <option value="iec" selected>Tabla 54.2 IEC</option>
+          <option value="equal">Igual a fase</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Profundidad enterramiento (m)</label>
+        <input type="number" id="depth" value="0.7" step="0.1" min="0.5" max="3">
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="calcular()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Calcular circuito
+    </button>
+    <button class="btn" onclick="limpiarForm()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+      Limpiar formulario
+    </button>
+  </div>
+
+  <div class="errmsg" id="err">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="err_text">Error</span>
+  </div>
+
+  <!-- ── Result ── -->
+  <div id="res_area" style="display:none">
+    <div class="card">
+      <div class="card-title">Resultado del cálculo</div>
+
+      <div class="result-hero">
+        <div class="rh-group">
+          <div class="rh-lbl">Fase</div>
+          <div class="rh-val" id="r_fase">—</div>
+        </div>
+        <div class="rh-group">
+          <div class="rh-lbl">Neutro</div>
+          <div class="rh-val" id="r_n">—</div>
+        </div>
+        <div class="rh-group">
+          <div class="rh-lbl">PE</div>
+          <div class="rh-val" id="r_pe">—</div>
+        </div>
+        <div class="rh-cable">
+          <div class="rh-lbl">Designación del cable</div>
+          <div class="rh-val" id="r_cable">—</div>
+        </div>
+        <div id="r_badge"></div>
+      </div>
+
+      <div class="metrics" id="r_metrics"></div>
+      <div class="info-grid" id="r_info"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Criterios de selección de sección</div>
+      <div class="crit-hdr">
+        <span>Criterio</span>
+        <span>Secc. req.</span>
+        <span>Valor calculado</span>
+        <span>Estado</span>
+      </div>
+      <div class="crit-row">
+        <div>
+          <div class="crit-name">C1 · Corriente admisible</div>
+          <div class="crit-detail" id="c1d"></div>
+        </div>
+        <div class="crit-sec" id="c1s">—</div>
+        <div class="crit-val" id="c1v">—</div>
+        <div id="c1ok"></div>
+      </div>
+      <div class="crit-row">
+        <div>
+          <div class="crit-name">C2 · Caída de tensión</div>
+          <div class="crit-detail" id="c2d"></div>
+          <div class="bar-wrap" style="max-width:160px"><div class="bar" id="c2bar" style="width:0%"></div></div>
+        </div>
+        <div class="crit-sec" id="c2s">—</div>
+        <div class="crit-val" id="c2v">—</div>
+        <div id="c2ok"></div>
+      </div>
+      <div class="crit-row">
+        <div>
+          <div class="crit-name">C3 · Cortocircuito K²S²</div>
+          <div class="crit-detail" id="c3d"></div>
+        </div>
+        <div class="crit-sec" id="c3s">—</div>
+        <div class="crit-val" id="c3v">—</div>
+        <div id="c3ok"></div>
+      </div>
+
+      <div class="final-section">
+        <div class="final-label">Sección adoptada (máx. C1, C2, C3)</div>
+        <div class="final-val" id="c_final">—</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-success" onclick="addToHistory()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Añadir al historial
+      </button>
+      <button class="btn" onclick="document.getElementById('res_area').style.display='none'">
+        Ocultar resultados
+      </button>
+    </div>
+  </div>
+
+</div><!-- end t_calc -->
+
+<!-- ────────────────────────────── HISTORIAL ─────────────────────────────── -->
+<div class="pane" id="t_hist">
+  <div id="hist_empty" class="empty-state" style="display:none">
+    <div class="empty-icon">⚡</div>
+    <div>Aún no hay circuitos calculados.</div>
+    <div style="margin-top:6px;font-size:11px;color:var(--text3)">Calcula uno y pulsa "Añadir al historial".</div>
+  </div>
+  <div id="hist_table_wrap" style="display:none">
+    <div class="tbl-wrap">
+      <table class="htbl" id="hist_tbl">
+        <thead>
+          <tr>
+            <th>#</th><th>Código</th><th>Descripción</th><th>Vn</th><th>Pn kW</th>
+            <th>In A</th><th>Long. m</th><th>Instalación</th>
+            <th>S fase</th><th>S neutro</th><th>S PE</th>
+            <th>ΔV %</th><th>K²S²</th><th>Estado</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="hist_body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────────────────── RESUMEN ─────────────────────────────── -->
+<div class="pane" id="t_resumen">
+  <div id="res_empty" class="empty-state" style="display:none">
+    <div class="empty-icon">📊</div>
+    <div>Añade circuitos al historial para ver el resumen del proyecto.</div>
+  </div>
+  <div id="res_content" style="display:none">
+    <div class="summary-stats" id="sum_stats"></div>
+    <div class="card">
+      <div class="card-title">Distribución de potencia por tipo de carga</div>
+      <div id="power_chart" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Estado de los circuitos</div>
+      <div id="status_chart"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const SECS=[2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400];
+const IZ_D1M={2.5:28,4:36,6:44,10:58,16:75,25:96,35:115,50:135,70:167,95:197,120:223,150:251,185:281,240:324,300:365,400:407};
+const IZ_D1U={2.5:33,4:43,6:53,10:71,16:91,25:116,35:139,50:164,70:203,95:239,120:271,150:306,185:343,240:395,300:446};
+const IZ_EF={2.5:32,4:42,6:54,10:75,16:100,25:127,35:158,50:192,70:246,95:298,120:346,150:399,185:456,240:538,300:621,400:722};
+const R={2.5:9.448,4:5.878,6:3.927,10:2.333,16:1.466,25:0.926,35:0.6685,50:0.494,70:0.3412,95:0.2471,120:0.1964,150:0.1597,185:0.1284,240:0.0989,300:0.0801,400:0.0661};
+const X=0.08;
+const LD={motor:{lf:1,fc:1.25,eff:0.9,cosphi:0.85},discharge:{lf:1,fc:1.8,eff:1,cosphi:0.9},other:{lf:1,fc:1,eff:1,cosphi:0.9},socket:{lf:.7,fc:1,eff:1,cosphi:.85},electro:{lf:1,fc:1,eff:1,cosphi:.95},fuel:{lf:1,fc:1,eff:1,cosphi:1},resist:{lf:1,fc:1,eff:1,cosphi:1}};
+const SF={na:1,direct:7,progressive:4.5,vfd:1.5};
+const KTS=[[10,1.1],[15,1.05],[20,1],[25,.95],[30,.89],[35,.84],[40,.77],[45,.71],[50,.63],[55,.55],[60,.45]];
+const KTA_PVC=[[10,1.22],[15,1.17],[20,1.12],[25,1.06],[30,1],[35,.94],[40,.87],[45,.79],[50,.71],[55,.61],[60,.5]];
+const KTA_XLP=[[10,1.15],[15,1.12],[20,1.08],[25,1.04],[30,1],[35,.96],[40,.91],[45,.87],[50,.82],[55,.76],[60,.71]];
+const KD=[[.5,1.03],[.6,1.01],[.7,1],[.8,.99],[1,.97],[1.25,.96],[1.5,.95],[1.75,.94],[2,.93],[2.5,.91],[3,.9]];
+const KR=[[.5,1.28],[.7,1.2],[1,1.18],[1.5,1.1],[2,1.05],[2.5,1],[3,.96]];
+const KP_T={1:{1:1,2:.88,3:.82,4:.79,6:.76,9:.73},2:{1:1,2:.87,3:.8,4:.77,6:.73,9:.68},3:{1:1,2:.86,3:.79,4:.76,6:.71,9:.66},6:{1:1,2:.84,3:.77,4:.73,6:.68,9:.64}};
+const KP_D=[[1,1],[2,.85],[3,.75],[4,.7],[5,.65],[6,.6],[9,.52],[12,.45],[16,.39],[20,.34]];
+const PE_T={2.5:2.5,4:4,6:6,10:10,16:16,25:16,35:16,50:25,70:35,95:50,120:70,150:70,185:95,240:120,300:150,400:200};
+const LT_LABELS={motor:'Motor',discharge:'Luminaria descarga',other:'Otras cargas',socket:'Toma corriente',electro:'Electrolizador',fuel:'Pila combustible',resist:'Resistencia'};
+
+let history=[];
+let lastResult=null;
+
+function lkp(t,v){for(let i=t.length-1;i>=0;i--)if(v>=t[i][0])return t[i][1];return t[0][1];}
+function nk(a,v){return a.reduce((p,k)=>Math.abs(k-v)<Math.abs(p-v)?k:p);}
+function getIz(inst,s,vn){return inst==='D1A'?(vn==230?IZ_D1U[s]:IZ_D1M[s]):IZ_EF[s]||0;}
+function getKp(inst,nc,nt){
+  if(inst==='D1A')return lkp(KP_D,nc);
+  let tk=nk([1,2,3,6],nt);let row=KP_T[tk]||KP_T[1];
+  let ck=nk([1,2,3,4,6,9],nc);return row[ck]||1;
+}
+function s4I(id,inst,vn){for(let s of SECS)if((getIz(inst,s,vn)||0)>=id)return s;return 400;}
+function s4DV(In,L,V,cp,dvm){
+  let sp=Math.sqrt(Math.max(0,1-cp*cp)),f=V==230||V==48?2:Math.sqrt(3);
+  for(let s of SECS){let dv=f*In*((R[s]||0)*cp+X*sp)*(L/1000)/V;if(dv<=dvm)return{sec:s,dv};}
+  return{sec:400,dv:999};
+}
+function s4Icc(icc,mat,ins){
+  let k=(mat=='Cu'&&ins=='XLPE')?143:(mat=='Cu'&&ins=='PVC')?115:(mat=='Al'&&ins=='XLPE')?94:74;
+  let sm=icc*1000*Math.sqrt(.2)/k;
+  for(let s of SECS)if(s>=sm)return{sec:s,sm,k};
+  return{sec:400,sm,k};
+}
+function calcK2S2(s,mat,ins){let k=(mat=='Cu'&&ins=='XLPE')?143:(mat=='Cu'&&ins=='PVC')?115:(mat=='Al'&&ins=='XLPE')?94:74;return k*k*s*s/1e6;}
+function peSec(sf,rule){if(rule==='equal')return sf;return PE_T[sf]||sf;}
+function nSec(sf,rule){if(rule==='none')return null;if(rule==='half'&&sf>16)return nk(SECS,sf/2);return sf;}
+function ibT(i){return i<=125?'MCB':i<=630?'MCCB':'ACB';}
+function bdg(ok){return`<span class="badge ${ok?'bok':'bnok'}">${ok?'✓ OK':'✗ NO OK'}</span>`;}
+function mk(lbl,val,unit){return`<div class="metric"><div class="metric-lbl">${lbl}</div><div class="metric-val">${val}<span class="metric-unit">${unit}</span></div></div>`;}
+function mki(lbl,val){return`<div class="ib"><div class="ib-l">${lbl}</div><div class="ib-v">${val}</div></div>`;}
+function set(id,v){let e=document.getElementById(id);if(e)e.textContent=v;}
+function setH(id,v){let e=document.getElementById(id);if(e)e.innerHTML=v;}
+
+function showTab(id,el){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+
+function onLT(){
+  let lt=document.getElementById('load_type').value;
+  document.getElementById('starter_f').style.opacity=lt==='motor'?'1':'.35';
+}
+
+function limpiarForm(){
+  document.getElementById('res_area').style.display='none';
+  document.getElementById('err').style.display='none';
+}
+
+function calcular(){
+  let err=document.getElementById('err');
+  err.style.display='none';
+
+  let pn=parseFloat(document.getElementById('power').value);
+  let vn=parseInt(document.getElementById('voltage').value);
+  let lon=parseFloat(document.getElementById('length').value);
+  if(!pn||!lon){
+    document.getElementById('err_text').textContent='Introduce potencia y longitud.';
+    err.style.display='flex';
+    return;
+  }
+
+  let lt=document.getElementById('load_type').value,def=LD[lt];
+  let cp=parseFloat(document.getElementById('cosphi_ov').value)||def.cosphi;
+  let eff=parseFloat(document.getElementById('eff_ov').value)||def.eff;
+  let lf=parseFloat(document.getElementById('lf_ov').value)||def.lf;
+  let fc=def.fc,sim=parseFloat(document.getElementById('simult').value)||1;
+  let icc=parseFloat(document.getElementById('icc').value)||10;
+  let mat=document.getElementById('material').value,ins=document.getElementById('insul').value;
+  let inst=document.getElementById('install').value;
+  let nc=parseInt(document.getElementById('ncables').value)||9;
+  let nt=parseInt(document.getElementById('ntrays').value)||1;
+  let ta=parseFloat(document.getElementById('tamb').value)||40;
+  let dep=parseFloat(document.getElementById('depth').value)||.7;
+  let dvm=parseFloat(document.getElementById('dvmax').value)/100||.03;
+  let nr=document.getElementById('neutral_rule').value,pr=document.getElementById('pe_rule').value;
+  let starter=document.getElementById('starter').value;
+  let ph=vn==230?'1F':vn==48?'DC':'3F';
+  let kva=pn/eff*sim;
+  let In=ph==='3F'?(kva*1000)/(Math.sqrt(3)*vn):(kva*1000)/vn;
+  let Id_raw=In*lf*fc;
+  let L=lon*1.2;
+  let sub=inst==='D1A';
+  let ktt=sub?KTS:(ins==='PVC'?KTA_PVC:KTA_XLP);
+  let kt=lkp(ktt,ta),kd=sub?lkp(KD,dep):1,kr=sub?lkp(KR,1.5):1,kp=getKp(inst,nc,nt);
+  let K=sub?kt*kd*(1/kr)*kp:kt*kp;
+  let Id=Id_raw/K;
+  let s1=s4I(Id,inst,vn);
+  let{sec:s2,dv:dv0}=s4DV(In*lf,L,vn,cp,dvm);
+  let{sec:s3,sm,k:kcc}=s4Icc(icc,mat,ins);
+  let sF=Math.max(s1,s2,s3);
+  let Iz_b=getIz(inst,sF,vn),Iz=Iz_b*K;
+  let sp=Math.sqrt(Math.max(0,1-cp*cp)),fac=vn==230||vn==48?2:Math.sqrt(3);
+  let dv=fac*In*lf*((R[sF]||0)*cp+X*sp)*(L/1000)/vn*100;
+  let k2s2=calcK2S2(sF,mat,ins),ith=icc*icc*.2;
+  let sN=nSec(sF,nr),sP=peSec(sF,pr);
+  let fa=SF[starter]||1,Ia=In*fa;
+  let ok=Iz>=Id_raw&&dv<=(dvm*100)&&k2s2>=ith;
+  let cbl=(ph==='3F'?`3×${sF}mm²`+(sN?`+${sN}N`:'')+`+${sP}PE`:(ph==='1F'?`2×${sF}mm²+${sP}PE`:`2×${sF}mm² CC`))+` ${mat} ${ins}`;
+
+  lastResult={
+    tag:document.getElementById('tag').value||'—',
+    desc:document.getElementById('desc').value||'—',
+    lt,vn,pn,In:+In.toFixed(2),lon,inst,
+    sF,sN,sP,cbl,
+    kva:+kva.toFixed(2),lf,fc,cp,eff,sim,
+    K:+K.toFixed(4),kt:+kt.toFixed(3),kd:+kd.toFixed(3),kr:+(1/kr).toFixed(3),kp:+kp.toFixed(3),
+    Iz:+Iz.toFixed(1),Id:+Id.toFixed(1),Id_raw:+Id_raw.toFixed(1),
+    s1,s2,s3,dv:+dv.toFixed(2),dv_lim:dvm*100,
+    k2s2:+k2s2.toFixed(3),ith:+ith.toFixed(3),
+    ibType:ibT(In*lf),ib:+(In*lf).toFixed(1),
+    Ia:+Ia.toFixed(1),fa,starter,
+    ok,mat,ins,icc
+  };
+
+  document.getElementById('res_area').style.display='block';
+  set('r_fase',sF+' mm²');
+  set('r_n',sN?sN+' mm²':'—');
+  set('r_pe',sP+' mm²');
+  set('r_cable',cbl);
+  setH('r_badge',`<span class="badge ${ok?'bok':'bnok'}">${ok?'✓ Circuito OK':'✗ Revisar'}</span>`);
+  document.getElementById('r_metrics').innerHTML=
+    mk('Potencia S',kva.toFixed(2),'kVA')+
+    mk('In',In.toFixed(1),'A')+
+    mk('Id / K',Id.toFixed(1)+' / '+K.toFixed(3),'')+
+    mk('Iz corregida',Iz.toFixed(1),'A');
+  document.getElementById('r_info').innerHTML=
+    mki('Interruptor',ibT(In*lf))+
+    mki('In interruptor',(In*lf).toFixed(1)+' A')+
+    mki('ΔV%',dv.toFixed(2)+'% (lím. '+(dvm*100)+'%)')+
+    mki('K²S² / Energía',k2s2.toFixed(3)+' / '+ith.toFixed(3));
+
+  set('c1d','Id='+Id.toFixed(1)+'A, Iz='+Iz.toFixed(1)+'A');
+  set('c1s',s1+' mm²');set('c1v','Id='+Id.toFixed(1)+' A');setH('c1ok',bdg(Iz>=Id_raw));
+  set('c2d','ΔV='+dv.toFixed(2)+'%, límite='+(dvm*100)+'%');
+  set('c2s',s2+' mm²');set('c2v','ΔV='+dv.toFixed(2)+'%');setH('c2ok',bdg(dv<=dvm*100));
+  let pct=Math.min(100,dv/(dvm*100)*100);
+  document.getElementById('c2bar').style.width=pct+'%';
+  document.getElementById('c2bar').className='bar '+(pct<70?'bar-ok':pct<90?'bar-warn':'bar-nok');
+  set('c3d','Smin='+sm.toFixed(1)+'mm², k='+kcc+' A√s/mm²');
+  set('c3s',s3+' mm²');set('c3v','Smin='+sm.toFixed(1)+' mm²');setH('c3ok',bdg(sF>=s3));
+  set('c_final',sF+' mm²');
+
+  // scroll to results
+  setTimeout(()=>document.getElementById('res_area').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+
+function addToHistory(){
+  if(!lastResult){return;}
+  let r={...lastResult,id:Date.now(),num:history.length+1};
+  history.push(r);
+  updateHistUI();
+  showTab('t_hist',document.querySelectorAll('.tab')[1]);
+}
+
+function updateHistUI(){
+  let n=history.length;
+  let hb=document.getElementById('hist_badge'),hcb=document.getElementById('hist_count_badge');
+  hb.textContent=n;hb.style.display=n?'':'none';
+  hcb.textContent=n+' circuito'+(n!=1?'s':'');hcb.style.display=n?'':'none';
+  document.getElementById('btn_export').style.display=n?'':'none';
+  document.getElementById('btn_clear').style.display=n?'':'none';
+  document.getElementById('hist_empty').style.display=n?'none':'';
+  document.getElementById('hist_table_wrap').style.display=n?'':'none';
+  let tbody=document.getElementById('hist_body');tbody.innerHTML='';
+  history.forEach((r,i)=>{
+    let tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="color:var(--text3)">${r.num}</td>
+      <td style="font-weight:600;color:var(--accent)">${r.tag}</td>
+      <td style="color:var(--text2)">${r.desc}</td>
+      <td>${r.vn}V</td>
+      <td>${r.pn}</td>
+      <td>${r.In}</td>
+      <td>${r.lon}</td>
+      <td style="font-size:10px">${r.inst}</td>
+      <td style="font-weight:600;color:var(--text)">${r.sF} mm²</td>
+      <td>${r.sN||'—'}</td>
+      <td>${r.sP}</td>
+      <td style="${r.dv>r.dv_lim?'color:var(--nok)':''}">${r.dv}%</td>
+      <td>${r.k2s2}</td>
+      <td>${r.ok?'<span class="badge bok">✓ OK</span>':'<span class="badge bnok">✗ NO OK</span>'}</td>
+      <td><button class="del-btn" onclick="delRow(${i})">Borrar</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateResumen();
+}
+
+function delRow(i){history.splice(i,1);history.forEach((r,j)=>r.num=j+1);updateHistUI();}
+function clearAll(){history=[];lastResult=null;updateHistUI();}
+
+function updateResumen(){
+  let n=history.length;
+  document.getElementById('res_empty').style.display=n?'none':'';
+  document.getElementById('res_content').style.display=n?'':'none';
+  if(!n)return;
+  let totalP=history.reduce((a,r)=>a+r.pn,0);
+  let totalI=history.reduce((a,r)=>a+r.In,0);
+  let nok=history.filter(r=>!r.ok).length;
+  document.getElementById('sum_stats').innerHTML=
+    mk('Circuitos totales',n,'')+
+    mk('Potencia total',totalP.toFixed(1),'kW')+
+    mk('Corriente total',totalI.toFixed(1),'A')+
+    mk('Circuitos NOK',nok,'');
+
+  let byLT={};history.forEach(r=>{byLT[r.lt]=(byLT[r.lt]||0)+r.pn;});
+  let maxP=Math.max(...Object.values(byLT));
+  let pc=document.getElementById('power_chart');pc.innerHTML='';
+  Object.entries(byLT).sort((a,b)=>b[1]-a[1]).forEach(([lt,p])=>{
+    let pct=Math.round(p/maxP*100);
+    pc.innerHTML+=`
+      <div class="power-chart-row">
+        <div class="power-chart-lbl">${LT_LABELS[lt]||lt}</div>
+        <div style="flex:1"><div class="bar-wrap"><div class="bar bar-ok" style="width:${pct}%"></div></div></div>
+        <div class="power-chart-val">${p.toFixed(1)} kW</div>
+      </div>`;
+  });
+
+  let sc=document.getElementById('status_chart');
+  let nOK=history.filter(r=>r.ok).length;
+  let pOK=Math.round(nOK/n*100);
+  sc.innerHTML=`
+    <div class="power-chart-row">
+      <div class="power-chart-lbl" style="color:var(--ok)">✓ OK (${nOK})</div>
+      <div style="flex:1"><div class="bar-wrap" style="height:8px"><div class="bar bar-ok" style="width:${pOK}%"></div></div></div>
+      <div class="power-chart-val">${pOK}%</div>
+    </div>
+    <div class="power-chart-row" style="margin-top:4px">
+      <div class="power-chart-lbl" style="color:var(--nok)">✗ NOK (${nok})</div>
+      <div style="flex:1"><div class="bar-wrap" style="height:8px"><div class="bar bar-nok" style="width:${100-pOK}%"></div></div></div>
+      <div class="power-chart-val">${100-pOK}%</div>
+    </div>`;
+}
+
+function exportExcel(){
+  if(!history.length)return;
+  let ws_data=[
+    ['#','Código','Descripción','Tipo carga','Vn (V)','Fases','Pn (kW)','In (A)','cos φ','η','Lf','Fc','Long. (m)','Long.+20% (m)','Instalación','Material','Aislamiento','Ncables','Nbandejas','K total','Ktemp','Kdepth','Kresist','Kpar','Iz corregida (A)','Id diseño (A)','C1 secc (mm²)','C2 secc (mm²)','C3 secc (mm²)','S fase (mm²)','S neutro (mm²)','S PE (mm²)','Cable','ΔV (%)','ΔV límite (%)','K²S² [10⁶A²s]','Energía pasante [10⁶A²s]','Tipo interruptor','In interruptor (A)','Icc (kA)','Arranque','Ia arranque (A)','Estado']
+  ];
+  history.forEach(r=>{
+    ws_data.push([r.num,r.tag,r.desc,LT_LABELS[r.lt]||r.lt,r.vn,r.vn==230?'1P+N+PE':r.vn==48?'CC':'3P+N+PE',r.pn,r.In,r.cp||r.cosphi||'',r.eff||'',r.lf,r.fc,r.lon,+(r.lon*1.2).toFixed(1),r.inst,r.mat,r.ins,r.nc||'',r.nt||'',r.K,r.kt,r.kd,r.kr,r.kp,r.Iz,r.Id,r.s1,r.s2,r.s3,r.sF,r.sN||'—',r.sP,r.cbl,r.dv,r.dv_lim,r.k2s2,r.ith,r.ibType,r.ib,r.icc,r.starter,r.Ia,r.ok?'OK':'NO OK']);
+  });
+  let wb=XLSX.utils.book_new();
+  let ws=XLSX.utils.aoa_to_sheet(ws_data);
+  let col_w=ws_data[0].map((h,i)=>{let mx=h.length;ws_data.forEach(row=>{if(row[i]&&String(row[i]).length>mx)mx=String(row[i]).length;});return{wch:Math.min(mx+2,40)};});
+  ws['!cols']=col_w;
+  XLSX.utils.book_append_sheet(wb,ws,'Circuitos');
+  let ws2_data=[['Resumen del proyecto'],[''],['Total circuitos',history.length],['Potencia total (kW)',history.reduce((a,r)=>a+r.pn,0).toFixed(1)],['Corriente total estimada (A)',history.reduce((a,r)=>a+r.In,0).toFixed(1)],['Circuitos OK',history.filter(r=>r.ok).length],['Circuitos NO OK',history.filter(r=>!r.ok).length]];
+  let ws2=XLSX.utils.aoa_to_sheet(ws2_data);
+  XLSX.utils.book_append_sheet(wb,ws2,'Resumen');
+  XLSX.writeFile(wb,'Circuitos_electricos_H2VERT.xlsx');
+}
+
+// init
+onLT();
+// show empty states correctly
+document.getElementById('hist_empty').style.display='';
+document.getElementById('res_empty').style.display='';
+document.getElementById('hist_table_wrap').style.display='none';
+document.getElementById('res_content').style.display='none';
+</script>
+</body>
+</html>
